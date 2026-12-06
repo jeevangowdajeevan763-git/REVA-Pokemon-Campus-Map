@@ -1,0 +1,718 @@
+:root {
+  --gba-bg: #14261c;
+  --gba-panel: #1f2937;
+  --gba-border: #e2e8f0;
+  --gba-accent: #f6e05e;
+  --gba-red: #e53e3e;
+  --gba-blue: #3182ce;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-retro: 'VT323', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--gba-bg);
+  color: #f7fafc;
+  font-family: var(--font-retro);
+  user-select: none;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top HUD Bar */
+.hud-top {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-bottom: 3px solid #475569;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-pokeball {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #0f172a;
+  background: linear-gradient(180deg, #e53e3e 0%, #e53e3e 46%, #0f172a 46%, #0f172a 54%, #ffffff 54%, #ffffff 100%);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.hud-pokeball::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.hud-title {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--gba-accent);
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.hud-subtitle {
+  font-size: 16px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.hud-dest-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.rpg-select {
+  font-family: var(--font-retro);
+  font-size: 18px;
+  padding: 5px 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #94a3b8;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+}
+
+.rpg-select:focus {
+  border-color: var(--gba-accent);
+}
+
+.rpg-btn {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 7px 10px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 2px solid #93c5fd;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #1e3a8a;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.rpg-btn:hover {
+  background: #1d4ed8;
+}
+
+.rpg-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.rpg-btn-secondary {
+  background: #334155;
+  border-color: #94a3b8;
+  box-shadow: 0 2px 0 #0f172a;
+}
+
+.rpg-btn-secondary:hover {
+  background: #475569;
+}
+
+/* Quick Destination Pills */
+.hud-quick-pills {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 2px solid #334155;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.rpg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-family: var(--font-retro);
+  font-size: 16px;
+  color: #e2e8f0;
+  background: #1e293b;
+  border: 2px solid #475569;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s ease;
+}
+
+.rpg-pill:hover {
+  border-color: var(--gba-accent);
+  color: #ffffff;
+}
+
+.rpg-pill.is-current {
+  background: #14532d;
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.rpg-pill.is-target {
+  background: #78350f;
+  border-color: var(--gba-accent);
+  color: #fef08a;
+}
+
+/* Map Stage */
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.campus-canvas-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.campus-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.campus-canvas:active {
+  cursor: grabbing;
+}
+
+.campus-canvas.is-pointer {
+  cursor: pointer;
+}
+
+.tile-coord-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid #38bdf8;
+  color: #e0f2fe;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  pointer-events: none;
+}
+
+/* Zoom Controls */
+.hud-zoom-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid #64748b;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.rpg-icon-btn {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.rpg-icon-btn.is-active {
+  background: #0284c7;
+  border-color: #7dd3fc;
+}
+
+.hud-zoom-readout {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #cbd5e1;
+}
+
+/* Pokémon FireRed / Emerald Dialogue Box */
+.rpg-dialogue-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.rpg-dialogue-box {
+  pointer-events: auto;
+  width: min(680px, 100%);
+  background: #f8fafc;
+  color: #1e293b;
+  border: 4px solid #1e293b;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 4px #3b82f6,
+    0 8px 24px rgba(0, 0, 0, 0.6);
+  padding: 14px 18px 12px;
+  cursor: pointer;
+}
+
+.rpg-dialogue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed #cbd5e1;
+}
+
+.rpg-dialogue-badge {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #1e3a8a;
+}
+
+.rpg-dialogue-category {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 3px 6px;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 3px;
+}
+
+.rpg-dialogue-text {
+  font-family: var(--font-retro);
+  font-size: 24px;
+  line-height: 1.25;
+  min-height: 54px;
+  color: #0f172a;
+}
+
+.rpg-cursor {
+  display: inline-block;
+  margin-left: 6px;
+  color: #dc2626;
+  font-size: 16px;
+  animation: blink-cursor 0.7s infinite;
+}
+
+.rpg-dialogue-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+@keyframes blink-cursor {
+  0%, 49% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50%, 100% {
+    opacity: 0.2;
+    transform: translateY(2px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-title {
+    font-size: 10px;
+  }
+  .hud-subtitle {
+    font-size: 14px;
+  }
+  .rpg-dialogue-text {
+    font-size: 20px;
+  }
+  .hud-zoom-controls {
+    bottom: 12px;
+    right: 10px;
+  }
+}
+/* Append Level 2 Directory, Global Search, and Geo Badge styles */
+.search-panel-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 440px;
+}
+
+.search-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.rpg-search-input {
+  width: 100%;
+  font-family: var(--font-retro);
+  font-size: 18px;
+  padding: 5px 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #64748b;
+  border-radius: 4px;
+  outline: none;
+}
+
+.rpg-search-input:focus {
+  border-color: var(--gba-accent);
+}
+
+.search-clear-btn {
+  padding: 4px 8px;
+}
+
+.search-results-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 2px solid var(--gba-accent);
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+  z-index: 50;
+}
+
+.search-empty {
+  padding: 12px;
+  color: #94a3b8;
+  font-size: 18px;
+}
+
+.search-result-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #1e293b;
+  padding: 8px 12px;
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-result-item:hover {
+  background: #1e293b;
+}
+
+.search-result-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.search-result-name {
+  font-family: var(--font-retro);
+  font-size: 20px;
+  color: #fef08a;
+}
+
+.search-result-meta {
+  font-size: 16px;
+  color: #93c5fd;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.search-result-dept {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.geo-chip {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.geo-chip.is-verified {
+  background: #14532d;
+  color: #86efac;
+  border: 1px solid #22c55e;
+}
+
+.geo-chip.is-unverified {
+  background: #78350f;
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+}
+
+/* Level 2 Building Directory Drawer */
+.directory-drawer {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  bottom: 10px;
+  width: min(400px, calc(100% - 20px));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.96);
+  border: 3px solid #94a3b8;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.directory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #1e293b;
+  border-bottom: 2px solid #334155;
+}
+
+.directory-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.directory-icon {
+  font-size: 20px;
+}
+
+.directory-title {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--gba-accent);
+  line-height: 1.4;
+}
+
+.directory-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.directory-count {
+  font-size: 16px;
+  color: #cbd5e1;
+}
+
+.directory-geosource {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.directory-desc {
+  padding: 8px 14px 4px;
+  font-size: 17px;
+  color: #e2e8f0;
+}
+
+.directory-depts {
+  padding: 6px 14px;
+}
+
+.directory-section-label {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #94a3b8;
+  margin-bottom: 5px;
+}
+
+.dept-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dept-chip {
+  font-size: 14px;
+  padding: 2px 6px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 3px;
+  color: #cbd5e1;
+}
+
+.directory-actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 2px solid #334155;
+}
+
+.directory-filter-input {
+  flex: 1;
+  font-family: var(--font-retro);
+  font-size: 17px;
+  padding: 4px 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #475569;
+  border-radius: 4px;
+}
+
+.directory-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+}
+
+.directory-empty {
+  color: #94a3b8;
+  font-size: 18px;
+  padding: 12px 0;
+}
+
+.floor-group {
+  margin-bottom: 14px;
+}
+
+.floor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: #93c5fd;
+  padding: 5px 8px;
+  background: #1e293b;
+  border-left: 3px solid var(--gba-accent);
+  margin-bottom: 6px;
+}
+
+.floor-count {
+  color: #cbd5e1;
+}
+
+.floor-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.floor-item {
+  padding: 7px 9px;
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid #334155;
+  border-radius: 4px;
+}
+
+.floor-item.is-highlighted {
+  border: 2px solid var(--gba-accent);
+  background: rgba(120, 53, 15, 0.45);
+}
+
+.floor-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.floor-item-name {
+  font-size: 19px;
+  color: #f8fafc;
+}
+
+.room-badge {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 2px 5px;
+  background: #1e3a8a;
+  color: #dbeafe;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.floor-item-meta {
+  font-size: 15px;
+  color: #94a3b8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.rpg-dialogue-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rpg-mini-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 3px 6px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #93c5fd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.rpg-mini-btn:hover {
+  background: #1d4ed8;
+}
