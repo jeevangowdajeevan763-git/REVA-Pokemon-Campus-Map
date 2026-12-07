@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LOCATIONS, MAP_CONFIG, REFERENCE_OVERLAY } from '../data/campusConfig';
+import {
+  CAMPUS_ZONES,
+  LOCATIONS,
+  MAP_CONFIG,
+  PATH_SEGMENTS,
+  REFERENCE_OVERLAY,
+  TILE_TYPES,
+} from '../data/campusConfig';
 import { getLocationAtTile } from '../engine/mapGrid';
 import {
   drawLocationSprite,
@@ -139,6 +146,26 @@ export default function CampusMapCanvas({
       }
     }
 
+    ctx.save();
+    ctx.strokeStyle = 'rgba(230, 225, 203, 0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([S * 0.7, S * 0.55]);
+    for (const segment of PATH_SEGMENTS) {
+      if (segment.type !== TILE_TYPES.ROAD) continue;
+      ctx.beginPath();
+      if (segment.w >= segment.h) {
+        const centerY = (segment.y + segment.h / 2) * S;
+        ctx.moveTo(segment.x * S, centerY);
+        ctx.lineTo((segment.x + segment.w) * S, centerY);
+      } else {
+        const centerX = (segment.x + segment.w / 2) * S;
+        ctx.moveTo(centerX, segment.y * S);
+        ctx.lineTo(centerX, (segment.y + segment.h) * S);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // 2. Optional reference image overlay (for aligning real campus map later)
     if (refImageRef.current) {
       ctx.save();
@@ -157,6 +184,26 @@ export default function CampusMapCanvas({
         loc.id === hoveredLocId
       );
     }
+
+    ctx.save();
+    ctx.font = 'bold 5px "Press Start 2P", monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const zone of CAMPUS_ZONES) {
+      const labelX = zone.x * S;
+      const labelY = zone.y * S;
+      const labelW = ctx.measureText(zone.name).width + 10;
+      ctx.fillStyle = 'rgba(17, 35, 25, 0.88)';
+      ctx.fillRect(labelX, labelY, labelW, 13);
+      ctx.strokeStyle = 'rgba(231, 220, 159, 0.8)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(labelX, labelY, labelW, 13);
+      ctx.fillStyle = '#f6e8aa';
+      ctx.fillText(zone.name, labelX + 5, labelY + 6.5);
+    }
+    ctx.restore();
+
+    drawCampusDecorations(ctx, S);
 
     // 4. Highlighted Walking Route
     if (route && route.length > 1) {
@@ -194,6 +241,59 @@ export default function CampusMapCanvas({
       ctx.restore();
     }
 
+    function drawCampusDecorations(ctx, S) {
+      const benches = [
+        { x: 39, y: 19 },
+        { x: 49, y: 25 },
+        { x: 80, y: 37 },
+        { x: 80, y: 40 },
+      ];
+      const streetlights = [
+        { x: 35, y: 31 },
+        { x: 35, y: 42 },
+        { x: 35, y: 56 },
+        { x: 99, y: 43 },
+        { x: 99, y: 57 },
+        { x: 12, y: 13 },
+      ];
+
+      ctx.save();
+      for (const bench of benches) {
+        const x = bench.x * S;
+        const y = bench.y * S;
+        ctx.fillStyle = 'rgba(17, 24, 39, 0.28)';
+        ctx.fillRect(x + 2, y + 10, 13, 3);
+        ctx.fillStyle = '#6f4329';
+        ctx.fillRect(x + 2, y + 5, 13, 4);
+        ctx.fillStyle = '#b7834e';
+        ctx.fillRect(x + 2, y + 4, 13, 2);
+        ctx.fillStyle = '#4b3426';
+        ctx.fillRect(x + 4, y + 9, 2, 4);
+        ctx.fillRect(x + 12, y + 9, 2, 4);
+      }
+
+      for (const light of streetlights) {
+        const x = light.x * S;
+        const y = light.y * S;
+        ctx.fillStyle = 'rgba(13, 20, 15, 0.3)';
+        ctx.fillRect(x + 4, y + 12, 9, 2);
+        ctx.fillStyle = '#3e4b46';
+        ctx.fillRect(x + 8, y + 4, 2, 9);
+        ctx.fillRect(x + 5, y + 3, 8, 2);
+        ctx.fillStyle = '#f5dc8b';
+        ctx.fillRect(x + 6, y + 1, 6, 3);
+        ctx.fillStyle = 'rgba(255, 224, 138, 0.2)';
+        ctx.fillRect(x + 3, y - 1, 12, 7);
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect((33 + i * 0.7) * S, 8 * S + i * 2, 3, 8);
+        ctx.fillRect(97 * S + i * 2, 41 * S, 8, 3);
+      }
+      ctx.restore();
+    }
+
     // 5. Student Character Sprite
     drawStudentSprite(
       ctx,
@@ -206,14 +306,17 @@ export default function CampusMapCanvas({
 
     // 6. Crisp Pixel Building Labels
     ctx.save();
-    ctx.font = 'bold 7px "Press Start 2P", monospace';
+    ctx.font = 'bold 8px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const loc of LOCATIONS) {
       const { x, y, w, h } = loc.buildingRect;
       const lx = (x + w / 2) * S;
       const ly = loc.id === 'main-gate' ? (y + h) * S + 8 : y * S - 7;
-      const label = loc.shortName.toUpperCase();
+      const label =
+        loc.category === 'Academic Block' || loc.buildingRect.w >= 12
+          ? loc.name.toUpperCase()
+          : loc.shortName.toUpperCase();
       const metrics = ctx.measureText(label);
       const padX = 4;
       const boxW = metrics.width + padX * 2;
@@ -325,11 +428,17 @@ export default function CampusMapCanvas({
     }
   };
 
-  const handleWheel = (e) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    onZoomChange(factor, e.clientX, e.clientY, canvasRef.current);
-  };
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const handleWheel = (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.9;
+      onZoomChange(factor, e.clientX, e.clientY, canvas);
+    };
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, [onZoomChange]);
 
   return (
     <div ref={containerRef} className="campus-canvas-container">
@@ -343,7 +452,6 @@ export default function CampusMapCanvas({
           setHoveredTile(null);
           setHoveredLocId(null);
         }}
-        onWheel={handleWheel}
       />
 
       {showGrid && hoveredTile && (

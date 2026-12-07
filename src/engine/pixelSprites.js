@@ -165,8 +165,7 @@ export function drawTerrainTile(ctx, type, x, y, px, py, S, animFrame) {
       ctx.fillRect(px, py, S, S);
       ctx.fillStyle = '#4c566a';
       if (h > 0.65) ctx.fillRect(px + 3, py + 5, 2, 1);
-      ctx.fillStyle = '#e2e8f0';
-      if (y % 2 === 0) ctx.fillRect(px + 7, py + 4, 2, 6);
+      if (h > 0.82) ctx.fillRect(px + 10, py + 12, 3, 1);
       break;
     }
 
@@ -203,7 +202,11 @@ export function drawLocationSprite(ctx, loc, S, isSelected, isHovered) {
     drawCourtDetails(ctx, px, py, pw, ph, S, loc.id);
   } else if (loc.id === 'green-park') {
     drawParkDetails(ctx, px, py, pw, ph, S);
-  } else if (loc.id === 'parking-north' || loc.id === 'parking-west') {
+  } else if (
+    loc.id === 'parking-north' ||
+    loc.id === 'parking-west' ||
+    loc.id === 'bus-transport-area'
+  ) {
     drawParkingDetails(ctx, px, py, pw, ph, S);
   } else if (loc.id === 'main-gate') {
     drawMainGate(ctx, px, py, pw, ph, S, pal);
@@ -336,98 +339,89 @@ function drawParkingDetails(ctx, px, py, pw, ph, S) {
 
 function drawPixelBuilding(ctx, px, py, pw, ph, S, loc) {
   const { palette: pal, roofStyle, entranceTile } = loc;
+  const isInstitutional = loc.category === 'Academic Block' || (pw >= S * 12 && ph >= S * 8);
 
-  // Drop shadow on ground
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-  ctx.fillRect(px + 3, py + ph - 3, pw, 6);
-
-  const roofH = Math.floor(ph * 0.46);
-  const wallH = ph - roofH;
-  const wallY = py + roofH;
-
-  // Roof base
-  ctx.fillStyle = pal.roofDark;
-  ctx.fillRect(px, py, pw, roofH);
-  ctx.fillStyle = pal.roof;
-  ctx.fillRect(px + 2, py + 2, pw - 4, roofH - 5);
-
-  // Roof ridge / shingle lines
-  ctx.fillStyle = pal.roofDark;
-  for (let ry = py + 6; ry < wallY - 4; ry += 6) {
-    ctx.fillRect(px + 2, ry, pw - 4, 1);
-  }
-
-  // Roof style accents
-  if (roofStyle === 'clocktower') {
-    const cx = px + pw / 2 - 10;
-    ctx.fillStyle = pal.roofDark;
-    ctx.fillRect(cx - 2, py - 10, 24, 16);
-    ctx.fillStyle = pal.wall;
-    ctx.fillRect(cx, py - 8, 20, 14);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx + 5, py - 5, 10, 10);
-    ctx.fillStyle = '#1a202c';
-    ctx.fillRect(cx + 9, py - 3, 2, 4);
-    ctx.fillRect(cx + 9, py, 4, 2);
-  } else if (roofStyle === 'dome') {
-    const cx = px + pw / 2 - 14;
-    ctx.fillStyle = pal.accent;
-    ctx.fillRect(cx, py - 6, 28, 10);
-    ctx.fillStyle = '#68d391';
-    ctx.fillRect(cx + 4, py - 4, 20, 6);
-  } else if (roofStyle === 'awning') {
-    // Striped canteen awning
-    for (let ax = px + 4; ax < px + pw - 8; ax += 8) {
-      ctx.fillStyle = (ax / 8) % 2 === 0 ? '#e53e3e' : '#fff5f5';
-      ctx.fillRect(ax, wallY - 4, 8, 6);
-    }
-  } else if (roofStyle === 'marquee') {
-    ctx.fillStyle = pal.accent;
-    ctx.fillRect(px + pw / 2 - 22, wallY - 6, 44, 7);
-    ctx.fillStyle = '#1a202c';
-    ctx.fillRect(px + pw / 2 - 20, wallY - 4, 40, 3);
-  }
-
-  // Wall base
+  ctx.fillStyle = 'rgba(17, 24, 39, 0.36)';
+  ctx.fillRect(px + 7, py + 10, pw, ph);
   ctx.fillStyle = pal.wallShadow;
-  ctx.fillRect(px + 2, wallY, pw - 4, wallH);
+  ctx.fillRect(px + 2, py + 2, pw - 4, ph - 4);
   ctx.fillStyle = pal.wall;
-  ctx.fillRect(px + 4, wallY, pw - 8, wallH - 3);
+  ctx.fillRect(px + 5, py + 5, pw - 10, ph - 10);
 
-  // Bottom trim
-  ctx.fillStyle = '#718096';
-  ctx.fillRect(px + 2, py + ph - 4, pw - 4, 4);
+  const roofX = px + 9;
+  const roofY = py + 9;
+  const roofW = pw - 18;
+  const roofH = ph - 30;
+  ctx.fillStyle = pal.roofDark;
+  ctx.fillRect(roofX, roofY, roofW, roofH);
+  ctx.fillStyle = pal.roof;
+  ctx.fillRect(roofX + 3, roofY + 3, roofW - 6, roofH - 6);
 
-  // Windows
-  const winCols = Math.floor((pw - 16) / 16);
-  const startWinX = px + Math.floor((pw - winCols * 16 + 6) / 2);
-  for (let i = 0; i < winCols; i++) {
-    const wx = startWinX + i * 16;
-    const wy = wallY + 6;
-    // Skip window directly above door
-    const doorX = entranceTile.x * S + 2;
-    if (Math.abs(wx - doorX) < 12 && wallH < 36) continue;
+  if (isInstitutional) {
+    const sectionCount = Math.max(3, Math.min(5, Math.floor(roofH / (S * 2.7))));
+    const sectionH = roofH / sectionCount;
+    for (let i = 0; i < sectionCount; i++) {
+      const sectionY = roofY + i * sectionH + 3;
+      ctx.fillStyle = i % 2 === 0 ? pal.roof : pal.roofDark;
+      ctx.fillRect(roofX + 4, sectionY, roofW - 8, Math.max(3, sectionH - 3));
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(roofX + 6, sectionY + 2, roofW - 12, 1);
+    }
 
-    ctx.fillStyle = '#2b6cb0';
-    ctx.fillRect(wx, wy, 10, 10);
-    ctx.fillStyle = '#90cdf4';
-    ctx.fillRect(wx + 1, wy + 1, 4, 4);
-    ctx.fillStyle = '#4a5568';
-    ctx.fillRect(wx - 1, wy + 10, 12, 2);
+    ctx.fillStyle = pal.wallShadow;
+    ctx.fillRect(px + pw / 2 - 5, roofY + 5, 10, roofH - 10);
+    ctx.fillStyle = '#a9c5bd';
+    for (let i = 0; i < sectionCount; i++) {
+      const unitY = roofY + 12 + i * sectionH;
+      ctx.fillRect(roofX + 10, unitY, 8, 6);
+      ctx.fillRect(roofX + roofW - 18, unitY, 8, 6);
+    }
+  } else {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+    for (let ry = roofY + 7; ry < roofY + roofH - 4; ry += 8) {
+      ctx.fillRect(roofX + 5, ry, roofW - 10, 1);
+    }
+    if (roofStyle === 'dome') {
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(px + pw / 2 - 16, roofY + 4, 32, 18);
+      ctx.fillStyle = '#68d391';
+      ctx.fillRect(px + pw / 2 - 10, roofY + 7, 20, 12);
+    } else if (roofStyle === 'clocktower') {
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(px + pw / 2 - 8, roofY + 4, 16, 16);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(px + pw / 2 - 5, roofY + 7, 10, 10);
+    } else if (roofStyle === 'awning' || roofStyle === 'marquee') {
+      const stripeY = roofY + roofH - 12;
+      for (let ax = roofX + 8; ax < roofX + roofW - 8; ax += 10) {
+        ctx.fillStyle = Math.floor(ax / 10) % 2 === 0 ? pal.accent : '#f8fafc';
+        ctx.fillRect(ax, stripeY, 8, 7);
+      }
+    }
   }
 
-  // Entrance Double Door aligned with entranceTile
-  const rawDoorPx = entranceTile.x * S + 1;
-  const doorPx = Math.max(px + 4, Math.min(px + pw - 18, rawDoorPx));
-  const doorPy = py + ph - 16;
-  ctx.fillStyle = '#4a2c16';
-  ctx.fillRect(doorPx, doorPy, 14, 16);
-  ctx.fillStyle = '#744210';
+  const windowY = py + ph - 19;
+  const windowCount = Math.max(2, Math.floor((pw - 20) / 24));
+  for (let i = 0; i < windowCount; i++) {
+    const wx = px + 10 + i * ((pw - 24) / Math.max(1, windowCount - 1));
+    ctx.fillStyle = '#234b70';
+    ctx.fillRect(wx, windowY, 8, 9);
+    ctx.fillStyle = '#a9d8e8';
+    ctx.fillRect(wx + 1, windowY + 1, 5, 5);
+  }
+
+  const rawDoorPx = entranceTile.x * S + S / 2 - 7;
+  const doorPx = Math.max(px + 8, Math.min(px + pw - 22, rawDoorPx));
+  const doorPy = py + ph - 20;
+  ctx.fillStyle = '#482d21';
+  ctx.fillRect(doorPx, doorPy, 14, 18);
+  ctx.fillStyle = '#9b6b42';
   ctx.fillRect(doorPx + 2, doorPy + 2, 4, 13);
   ctx.fillRect(doorPx + 8, doorPy + 2, 4, 13);
-  ctx.fillStyle = '#ecc94b';
-  ctx.fillRect(doorPx + 5, doorPy + 8, 1, 2);
-  ctx.fillRect(doorPx + 8, doorPy + 8, 1, 2);
+  ctx.fillStyle = pal.accent;
+  ctx.fillRect(doorPx - 5, doorPy - 3, 24, 3);
+  ctx.fillStyle = '#ded6c4';
+  ctx.fillRect(doorPx - 5, py + ph - 2, 24, 4);
 }
 
 /**

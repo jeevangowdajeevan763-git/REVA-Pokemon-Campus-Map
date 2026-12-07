@@ -1,24 +1,15 @@
 /**
- * REVA Pokémon Campus Map — Real Campus Configuration (Rukmini Knowledge Park, Bengaluru)
- *
- * Geographical Reference:
- * - Campus bounding box from OpenStreetMap (way 353766456):
- *   lat 13.1132..13.1178, lon 77.6340..77.6377
- * - Buildings & roads with `geoStatus: 'verified'` are mapped directly from
- *   OpenStreetMap footprints and road/footway geometry.
- * - Buildings with `geoStatus: 'unverified'` represent real REVA blocks/facilities
- *   from official REVA records whose exact OSM building polygon was unnamed;
- *   they are clearly marked "Unverified Location" in the UI so they are never
- *   misrepresented as GPS-exact.
+ * REVA University campus layout, adapted from the REVA Cyber Club venue map and
+ * official REVA block descriptions. Footprints are illustrative, not GPS data.
  */
 
 export const MAP_CONFIG = {
-  cols: 64,
-  rows: 56,
+  cols: 120,
+  rows: 80,
   tileSize: 16,
   startLocationId: 'main-gate',
   layoutNote:
-    'Based on OpenStreetMap Rukmini Knowledge Park geometry + official REVA NAAC/web records.',
+    'Approximate campus layout guided by the REVA Cyber Club venue map and official REVA block relationships; not to scale.',
 };
 
 export const REFERENCE_OVERLAY = {
@@ -53,6 +44,46 @@ export const TILE_WALK_COST = {
   [TILE_TYPES.COURT]: 1.8,
   [TILE_TYPES.GRASS]: 3.5,
   [TILE_TYPES.FLOWERS]: 3.8,
+};
+
+// Authoritative schematic footprints; exact coordinates are intentionally not claimed.
+const CAMPUS_LAYOUT = {
+  'main-gate': { buildingRect: { x: 8, y: 5, w: 8, h: 5 }, entranceTile: { x: 16, y: 9 } },
+  'cv-raman-block': { buildingRect: { x: 14, y: 14, w: 14, h: 18 }, entranceTile: { x: 21, y: 32 } },
+  'visvesvaraya-block': { buildingRect: { x: 14, y: 37, w: 14, h: 18 }, entranceTile: { x: 21, y: 55 } },
+  'vivekananda-block': { buildingRect: { x: 14, y: 60, w: 14, h: 18 }, entranceTile: { x: 21, y: 78 } },
+  'admin-block': { buildingRect: { x: 82, y: 60, w: 17, h: 12 }, entranceTile: { x: 90, y: 59 } },
+  library: { buildingRect: { x: 47, y: 60, w: 14, h: 10 }, entranceTile: { x: 54, y: 59 } },
+  'science-block': { buildingRect: { x: 64, y: 60, w: 15, h: 12 }, entranceTile: { x: 71, y: 59 } },
+  'rbs-block': { buildingRect: { x: 82, y: 47, w: 17, h: 10 }, entranceTile: { x: 90, y: 58 } },
+  'sports-ground': { buildingRect: { x: 57, y: 8, w: 28, h: 22 }, entranceTile: { x: 56, y: 19 } },
+  'basketball-courts': { buildingRect: { x: 88, y: 10, w: 10, h: 16 }, entranceTile: { x: 87, y: 18 } },
+  'badminton-court': { buildingRect: { x: 101, y: 16, w: 9, h: 6 }, entranceTile: { x: 100, y: 19 } },
+  'green-park': { buildingRect: { x: 37, y: 12, w: 17, h: 20 }, entranceTile: { x: 36, y: 22 } },
+  'food-court': { buildingRect: { x: 58, y: 35, w: 10, h: 8 }, entranceTile: { x: 63, y: 44 } },
+  'brand-store': { buildingRect: { x: 70, y: 35, w: 8, h: 6 }, entranceTile: { x: 74, y: 42 } },
+  'health-centre': { buildingRect: { x: 60, y: 46, w: 7, h: 6 }, entranceTile: { x: 63, y: 45 } },
+  'security-checkpoint': { buildingRect: { x: 29, y: 11, w: 5, h: 4 }, entranceTile: { x: 31, y: 10 } },
+  'central-research-center': { buildingRect: { x: 39, y: 35, w: 11, h: 6 }, entranceTile: { x: 44, y: 42 } },
+  'guest-house': { buildingRect: { x: 85, y: 34, w: 12, h: 8 }, entranceTile: { x: 91, y: 42 } },
+  'game-box': { buildingRect: { x: 88, y: 28, w: 9, h: 5 }, entranceTile: { x: 87, y: 30 } },
+  'bus-transport-area': { buildingRect: { x: 5, y: 39, w: 9, h: 6 }, entranceTile: { x: 14, y: 42 } },
+  'canteen-north': { buildingRect: { x: 17, y: 3, w: 5, h: 4 }, entranceTile: { x: 19, y: 8 } },
+  'karnataka-bank': { buildingRect: { x: 24, y: 3, w: 5, h: 4 }, entranceTile: { x: 26, y: 8 } },
+  'nandini-dairy': { buildingRect: { x: 52, y: 34, w: 5, h: 4 }, entranceTile: { x: 54, y: 33 } },
+  'tfc-kiosk': { buildingRect: { x: 72, y: 46, w: 6, h: 4 }, entranceTile: { x: 75, y: 45 } },
+  'boys-hostel': { buildingRect: { x: 101, y: 34, w: 7, h: 9 }, entranceTile: { x: 100, y: 38 } },
+  'boys-hostel-2': { buildingRect: { x: 110, y: 34, w: 7, h: 9 }, entranceTile: { x: 109, y: 38 } },
+  'boys-hostel-3': { buildingRect: { x: 101, y: 44, w: 7, h: 9 }, entranceTile: { x: 100, y: 48 } },
+  'boys-hostel-4': { buildingRect: { x: 110, y: 44, w: 7, h: 9 }, entranceTile: { x: 109, y: 48 } },
+  'girls-hostel': { buildingRect: { x: 101, y: 54, w: 7, h: 9 }, entranceTile: { x: 100, y: 58 } },
+  'girls-hostel-2': { buildingRect: { x: 110, y: 54, w: 7, h: 9 }, entranceTile: { x: 109, y: 58 } },
+  'girls-hostel-3': { buildingRect: { x: 105, y: 64, w: 9, h: 10 }, entranceTile: { x: 104, y: 68 } },
+  'staff-quarters': { buildingRect: { x: 50, y: 46, w: 10, h: 10 }, entranceTile: { x: 55, y: 45 } },
+  gym: { buildingRect: { x: 62, y: 54, w: 8, h: 6 }, entranceTile: { x: 66, y: 53 } },
+  'research-corner': { buildingRect: { x: 39, y: 46, w: 9, h: 7 }, entranceTile: { x: 43, y: 45 } },
+  'parking-north': { buildingRect: { x: 38, y: 3, w: 16, h: 5 }, entranceTile: { x: 45, y: 8 } },
+  'parking-west': { buildingRect: { x: 5, y: 17, w: 7, h: 20 }, entranceTile: { x: 12, y: 27 } },
 };
 
 export const LOCATIONS = [
@@ -185,7 +216,7 @@ export const LOCATIONS = [
     description: 'Located just past the Main Gate along the north entrance route; houses ECE, EEE, REVA NEST, UIIC labs, and Kuvempu Auditorium.',
     dialogue: [
       'Arrived at SIR C.V. RAMAN BLOCK!',
-      'Verified via NAAC 4.4.2 GPS (13.116799, 77.635223). Houses ECE, EEE, REVA NEST, and Kuvempu Auditorium.',
+      'The venue map places this block just beyond the Main Gate. Its footprint here is approximate, not GPS-accurate.',
     ],
   },
   {
@@ -335,6 +366,81 @@ export const LOCATIONS = [
     ],
   },
   {
+    id: 'security-checkpoint',
+    name: 'Main Gate Security Checkpoint',
+    shortName: 'Security',
+    category: 'Campus Services',
+    icon: '🛡️',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate placement beside the Main Gate; not GPS coordinates.',
+    buildingRect: { x: 18, y: 11, w: 5, h: 4 },
+    entranceTile: { x: 20, y: 10 },
+    roofStyle: 'slate',
+    palette: { roof: '#385b70', roofDark: '#213b4d', wall: '#eef3ed', wallShadow: '#c5d0c8', accent: '#e5b84b' },
+    description: 'Security checkpoint beside the Main Gate; exact footprint is approximate.',
+    dialogue: ['Main Gate security checkpoint.', 'Campus service location shown approximately.'],
+  },
+  {
+    id: 'central-research-center',
+    name: 'Central Research Center',
+    shortName: 'Research Center',
+    category: 'Research',
+    icon: '🧪',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate location from the REVA Cyber Club venue map; not GPS coordinates.',
+    buildingRect: { x: 39, y: 35, w: 11, h: 6 },
+    entranceTile: { x: 44, y: 42 },
+    roofStyle: 'terracotta',
+    palette: { roof: '#8b5a36', roofDark: '#5b3b27', wall: '#f5ead7', wallShadow: '#d6c3a9', accent: '#68a67a' },
+    description: 'Research facility identified on the campus venue map; placement is approximate.',
+    dialogue: ['Central Research Center.', 'Its position is approximate and is not GPS-accurate.'],
+  },
+  {
+    id: 'guest-house',
+    name: 'Atithi REVA Guest House',
+    shortName: 'Guest House',
+    category: 'Campus Services',
+    icon: '🏨',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate placement from the venue map; not GPS coordinates.',
+    buildingRect: { x: 85, y: 32, w: 12, h: 9 },
+    entranceTile: { x: 91, y: 42 },
+    roofStyle: 'terracotta',
+    palette: { roof: '#8b674b', roofDark: '#5c4331', wall: '#f5eee4', wallShadow: '#d7c8b4', accent: '#60916b' },
+    description: 'Atithi REVA Guest House; shown in an approximate campus service area.',
+    dialogue: ['Atithi REVA Guest House.', 'This campus placement is approximate, not GPS-accurate.'],
+  },
+  {
+    id: 'game-box',
+    name: 'Game Box',
+    shortName: 'Game Box',
+    category: 'Sports & Recreation',
+    icon: '🎮',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate recreation-zone placement; not GPS coordinates.',
+    buildingRect: { x: 88, y: 28, w: 9, h: 6 },
+    entranceTile: { x: 92, y: 34 },
+    roofStyle: 'slate',
+    palette: { roof: '#62548a', roofDark: '#3e355f', wall: '#f1eff8', wallShadow: '#cbc6dc', accent: '#e5b84b' },
+    description: 'Game Box recreation facility; individual footprint is approximate.',
+    dialogue: ['Game Box recreation facility.', 'The location shown is approximate.'],
+  },
+  {
+    id: 'bus-transport-area',
+    name: 'Campus Bus & Transport Area',
+    shortName: 'Bus Area',
+    category: 'Transport',
+    icon: '🚌',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate service-area placement near west-side parking.',
+    buildingRect: { x: 5, y: 39, w: 9, h: 6 },
+    entranceTile: { x: 14, y: 42 },
+    roofStyle: 'parking',
+    palette: { roof: '#4a5568', roofDark: '#2d3748', wall: '#718096', wallShadow: '#4a5568', accent: '#ecc94b' },
+    description: 'Bus and campus transport staging area shown beside the approximate parking zone.',
+    dialogue: ['Campus bus and transport area.', 'The service-area placement is approximate.'],
+  },
+  {
     id: 'canteen-north',
     name: 'REVA Canteen (North Gate)',
     shortName: 'North Canteen',
@@ -408,8 +514,8 @@ export const LOCATIONS = [
   },
   {
     id: 'boys-hostel',
-    name: 'Boys Hostel & Mess',
-    shortName: 'Boys Hostel',
+    name: 'Boys Hostel Block 1',
+    shortName: 'Boys Hostel 1',
     category: 'Hostel',
     icon: '🛏️',
     geoStatus: 'unverified',
@@ -418,17 +524,17 @@ export const LOCATIONS = [
     entranceTile: { x: 42, y: 28 },
     roofStyle: 'slate',
     palette: { roof: '#2d3748', roofDark: '#1a202c', wall: '#e2e8f0', wallShadow: '#cbd5e0', accent: '#4299e1' },
-    departments: ['Boys Hostel Residence', 'Boys Hostel Mess (Culinary Lab)'],
-    description: 'On-campus boys hostel complex and dining mess.',
+    departments: ['Boys Hostel Residence', 'Boys Hostel Mess'],
+    description: 'Boys residential block 1. Its position within the residential cluster is approximate.',
     dialogue: [
-      'Arrived at BOYS HOSTEL & MESS!',
-      'Note: Exact block label is unverified on OSM. Also houses the Boys Hostel Mess Culinary Lab.',
+      'Arrived at BOYS HOSTEL BLOCK 1!',
+      'Hostel block location is approximate within the residential area.',
     ],
   },
   {
     id: 'girls-hostel',
-    name: 'Girls Hostel',
-    shortName: 'Girls Hostel',
+    name: 'Girls Hostel Block 1',
+    shortName: 'Girls Hostel 1',
     category: 'Hostel',
     icon: '🏠',
     geoStatus: 'unverified',
@@ -437,11 +543,91 @@ export const LOCATIONS = [
     entranceTile: { x: 43, y: 38 },
     roofStyle: 'terracotta',
     palette: { roof: '#b83280', roofDark: '#702459', wall: '#fff5f7', wallShadow: '#fed7e2', accent: '#ed64a6' },
-    description: 'On-campus girls hostel residence.',
+    description: 'Girls residential block 1. Its position within the residential cluster is approximate.',
     dialogue: [
-      'Arrived at GIRLS HOSTEL!',
-      'Note: Exact block label is unverified on OSM.',
+      'Arrived at GIRLS HOSTEL BLOCK 1!',
+      'Hostel block location is approximate within the residential area.',
     ],
+  },
+  {
+    id: 'boys-hostel-2',
+    name: 'Boys Hostel Block 2',
+    shortName: 'Boys Hostel 2',
+    category: 'Hostel',
+    icon: '🛏️',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate position within the campus residential zone.',
+    buildingRect: { x: 110, y: 34, w: 7, h: 9 },
+    entranceTile: { x: 109, y: 38 },
+    roofStyle: 'slate',
+    palette: { roof: '#38536a', roofDark: '#263846', wall: '#e7eef1', wallShadow: '#c4d2d8', accent: '#4299e1' },
+    departments: ['Boys Hostel Residence'],
+    description: 'Boys residential block 2. Its position within the residential cluster is approximate.',
+    dialogue: ['Arrived at BOYS HOSTEL BLOCK 2!', 'Hostel block location is approximate.'],
+  },
+  {
+    id: 'boys-hostel-3',
+    name: 'Boys Hostel Block 3',
+    shortName: 'Boys Hostel 3',
+    category: 'Hostel',
+    icon: '🛏️',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate position within the campus residential zone.',
+    buildingRect: { x: 101, y: 44, w: 7, h: 9 },
+    entranceTile: { x: 100, y: 48 },
+    roofStyle: 'slate',
+    palette: { roof: '#38536a', roofDark: '#263846', wall: '#e7eef1', wallShadow: '#c4d2d8', accent: '#4299e1' },
+    departments: ['Boys Hostel Residence'],
+    description: 'Boys residential block 3. Its position within the residential cluster is approximate.',
+    dialogue: ['Arrived at BOYS HOSTEL BLOCK 3!', 'Hostel block location is approximate.'],
+  },
+  {
+    id: 'boys-hostel-4',
+    name: 'Boys Hostel Block 4',
+    shortName: 'Boys Hostel 4',
+    category: 'Hostel',
+    icon: '🛏️',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate position within the campus residential zone.',
+    buildingRect: { x: 110, y: 44, w: 7, h: 9 },
+    entranceTile: { x: 109, y: 48 },
+    roofStyle: 'slate',
+    palette: { roof: '#38536a', roofDark: '#263846', wall: '#e7eef1', wallShadow: '#c4d2d8', accent: '#4299e1' },
+    departments: ['Boys Hostel Residence'],
+    description: 'Boys residential block 4. Its position within the residential cluster is approximate.',
+    dialogue: ['Arrived at BOYS HOSTEL BLOCK 4!', 'Hostel block location is approximate.'],
+  },
+  {
+    id: 'girls-hostel-2',
+    name: 'Girls Hostel Block 2',
+    shortName: 'Girls Hostel 2',
+    category: 'Hostel',
+    icon: '🏠',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate position within the campus residential zone.',
+    buildingRect: { x: 110, y: 54, w: 7, h: 9 },
+    entranceTile: { x: 109, y: 58 },
+    roofStyle: 'terracotta',
+    palette: { roof: '#a94f78', roofDark: '#70344f', wall: '#fff1f6', wallShadow: '#edc8d6', accent: '#ed64a6' },
+    departments: ['Girls Hostel Residence'],
+    description: 'Girls residential block 2. Its position within the residential cluster is approximate.',
+    dialogue: ['Arrived at GIRLS HOSTEL BLOCK 2!', 'Hostel block location is approximate.'],
+  },
+  {
+    id: 'girls-hostel-3',
+    name: 'Girls Hostel Block 3',
+    shortName: 'Girls Hostel 3',
+    category: 'Hostel',
+    icon: '🏠',
+    geoStatus: 'approximate',
+    geoSource: 'Approximate position within the campus residential zone.',
+    buildingRect: { x: 105, y: 64, w: 9, h: 10 },
+    entranceTile: { x: 104, y: 68 },
+    roofStyle: 'terracotta',
+    palette: { roof: '#a94f78', roofDark: '#70344f', wall: '#fff1f6', wallShadow: '#edc8d6', accent: '#ed64a6' },
+    departments: ['Girls Hostel Residence'],
+    description: 'Girls residential block 3. Its position within the residential cluster is approximate.',
+    dialogue: ['Arrived at GIRLS HOSTEL BLOCK 3!', 'Hostel block location is approximate.'],
   },
   {
     id: 'staff-quarters',
@@ -499,8 +685,8 @@ export const LOCATIONS = [
   },
   {
     id: 'parking-north',
-    name: 'North Surface Parking',
-    shortName: 'North Parking',
+    name: 'Car Parking',
+    shortName: 'Car Parking',
     category: 'Parking',
     icon: '🅿️',
     geoStatus: 'verified',
@@ -509,16 +695,16 @@ export const LOCATIONS = [
     entranceTile: { x: 17, y: 5 },
     roofStyle: 'parking',
     palette: { roof: '#4a5568', roofDark: '#2d3748', wall: '#718096', wallShadow: '#4a5568', accent: '#ecc94b' },
-    description: 'Surface parking lot near the Main Gate and Sports Stadium.',
+    description: 'Approximate marked car-parking area in the northern campus zone.',
     dialogue: [
-      'Arrived at NORTH SURFACE PARKING!',
-      'Campus parking bay near the Main Gate entrance.',
+      'Arrived at CAR PARKING!',
+      'Parking location is approximate and not GPS-accurate.',
     ],
   },
   {
     id: 'parking-west',
-    name: 'REVA College Main Parking',
-    shortName: 'Main Parking',
+    name: 'Two-Wheeler & Bus Parking',
+    shortName: '2-Wheeler Parking',
     category: 'Parking',
     icon: '🅿️',
     geoStatus: 'verified',
@@ -527,73 +713,74 @@ export const LOCATIONS = [
     entranceTile: { x: 5, y: 18 },
     roofStyle: 'parking',
     palette: { roof: '#4a5568', roofDark: '#2d3748', wall: '#718096', wallShadow: '#4a5568', accent: '#ecc94b' },
-    description: 'Large student & bus parking along Bellahalli Main Road.',
+    description: 'Approximate two-wheeler and campus-bus parking area near the west-side entrance.',
     dialogue: [
-      'Arrived at REVA COLLEGE MAIN PARKING!',
-      'Main student two-wheeler, car, and university bus parking along Bellahalli Main Road.',
+      'Arrived at TWO-WHEELER & BUS PARKING!',
+      'Parking and transport locations are approximate, not GPS-accurate.',
     ],
   },
+].map((location) => ({
+  ...location,
+  ...CAMPUS_LAYOUT[location.id],
+  geoStatus: 'approximate',
+  geoSource: 'Approximate campus placement based on the venue map and official REVA descriptions; not GPS coordinates.',
+}));
+
+export const CAMPUS_ZONES = [
+  { name: 'ACADEMIC ZONE', x: 5, y: 12 },
+  { name: 'RECREATION ZONE', x: 37, y: 11 },
+  { name: 'SPORTS ZONE', x: 57, y: 7 },
+  { name: 'STUDENT FACILITIES', x: 58, y: 33 },
+  { name: 'ADMIN & SERVICES', x: 48, y: 58 },
+  { name: 'RESIDENTIAL ZONE', x: 100, y: 32 },
 ];
 
 /**
- * Real OSM-derived road and pedestrian path network.
+ * Road and pedestrian-path network arranged around the approximate venue-map layout.
  */
 export const PATH_SEGMENTS = [
-  // Bellahalli Main Road (SH 104) along west boundary
-  { x: 1, y: 0, w: 1, h: 56, type: TILE_TYPES.ROAD },
-  // Main Gate Entry Road (y = 5..6)
-  { x: 2, y: 5, w: 26, h: 2, type: TILE_TYPES.ROAD },
-  // West Parking Connector
-  { x: 5, y: 6, w: 2, h: 15, type: TILE_TYPES.ROAD },
-  // West Spine Road (Academic Row -> Vivekananda -> Admin)
-  { x: 15, y: 13, w: 2, h: 28, type: TILE_TYPES.ROAD },
-  // Continuous Academic Row Boulevard & Inter-block Walkways (C.V. Raman <-> Visvesvaraya <-> Vivekananda)
-  { x: 5, y: 13, w: 23, h: 1, type: TILE_TYPES.PATH_STONE },
-  { x: 12, y: 7, w: 2, h: 6, type: TILE_TYPES.PATH_STONE },
-  { x: 19, y: 7, w: 2, h: 6, type: TILE_TYPES.PATH_STONE },
-  // Central North-South Road (North Parking -> Green Park -> Library -> Science)
-  { x: 26, y: 6, w: 2, h: 15, type: TILE_TYPES.ROAD },
-  { x: 27, y: 21, w: 2, h: 20, type: TILE_TYPES.ROAD },
-  // East Spine Road (Food Court -> Boys Hostel -> Girls Hostel)
-  { x: 41, y: 22, w: 2, h: 19, type: TILE_TYPES.ROAD },
-  // Central East-West Avenue (y = 21..22)
-  { x: 15, y: 21, w: 28, h: 2, type: TILE_TYPES.PATH_STONE },
-  // South Grand Avenue (Vivekananda -> Library -> Staff Quarters -> Girls Hostel -> Badminton)
-  { x: 8, y: 40, w: 44, h: 2, type: TILE_TYPES.PATH_STONE },
-  // Admin & Science Block Southern Loop
-  { x: 15, y: 41, w: 2, h: 5, type: TILE_TYPES.PATH_STONE },
-  { x: 15, y: 44, w: 15, h: 2, type: TILE_TYPES.PATH_STONE },
-  { x: 25, y: 49, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
-  // Pedestrian Footpaths & Plaza Connections
-  { x: 28, y: 28, w: 6, h: 2, type: TILE_TYPES.PATH_DIRT },
-  { x: 34, y: 22, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
-  { x: 39, y: 22, w: 2, h: 2, type: TILE_TYPES.PATH_DIRT },
-  { x: 16, y: 34, w: 19, h: 2, type: TILE_TYPES.PATH_DIRT },
-  { x: 34, y: 34, w: 8, h: 1, type: TILE_TYPES.PATH_DIRT },
-  { x: 39, y: 41, w: 4, h: 2, type: TILE_TYPES.PATH_DIRT },
-  { x: 42, y: 28, w: 2, h: 1, type: TILE_TYPES.PATH_DIRT },
-  { x: 42, y: 38, w: 3, h: 1, type: TILE_TYPES.PATH_DIRT },
-  { x: 43, y: 10, w: 2, h: 12, type: TILE_TYPES.PATH_DIRT },
-  { x: 49, y: 38, w: 4, h: 2, type: TILE_TYPES.PATH_DIRT },
+  { x: 1, y: 0, w: 3, h: 80, type: TILE_TYPES.ROAD },
+  { x: 3, y: 8, w: 33, h: 3, type: TILE_TYPES.ROAD },
+  { x: 34, y: 10, w: 3, h: 68, type: TILE_TYPES.ROAD },
+  { x: 11, y: 14, w: 2, h: 64, type: TILE_TYPES.PATH_STONE },
+  { x: 12, y: 32, w: 24, h: 2, type: TILE_TYPES.PATH_STONE },
+  { x: 12, y: 55, w: 24, h: 2, type: TILE_TYPES.PATH_STONE },
+  { x: 12, y: 78, w: 24, h: 1, type: TILE_TYPES.PATH_STONE },
+  { x: 35, y: 32, w: 18, h: 2, type: TILE_TYPES.PATH_DIRT },
+  { x: 35, y: 43, w: 68, h: 2, type: TILE_TYPES.ROAD },
+  { x: 35, y: 57, w: 68, h: 2, type: TILE_TYPES.PATH_STONE },
+  { x: 36, y: 22, w: 2, h: 12, type: TILE_TYPES.PATH_DIRT },
+  { x: 53, y: 32, w: 2, h: 12, type: TILE_TYPES.PATH_DIRT },
+  { x: 57, y: 43, w: 2, h: 4, type: TILE_TYPES.PATH_DIRT },
+  { x: 67, y: 43, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
+  { x: 78, y: 40, w: 2, h: 5, type: TILE_TYPES.PATH_DIRT },
+  { x: 50, y: 57, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
+  { x: 54, y: 57, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
+  { x: 71, y: 57, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
+  { x: 90, y: 57, w: 2, h: 3, type: TILE_TYPES.PATH_DIRT },
+  { x: 99, y: 33, w: 2, h: 38, type: TILE_TYPES.PATH_STONE },
+  { x: 99, y: 70, w: 15, h: 2, type: TILE_TYPES.PATH_DIRT },
 ];
 
 export const FLOWER_PATCHES = [
-  { x: 17, y: 15, w: 3, h: 3 },
-  { x: 22, y: 16, w: 3, h: 3 },
-  { x: 18, y: 25, w: 3, h: 2 },
-  { x: 30, y: 24, w: 2, h: 2 },
-  { x: 20, y: 42, w: 4, h: 2 },
-  { x: 10, y: 42, w: 4, h: 2 },
+  { x: 37, y: 12, w: 3, h: 3 },
+  { x: 51, y: 14, w: 3, h: 3 },
+  { x: 39, y: 26, w: 4, h: 2 },
+  { x: 49, y: 27, w: 3, h: 2 },
+  { x: 44, y: 58, w: 3, h: 2 },
+  { x: 78, y: 62, w: 3, h: 2 },
 ];
 
 export const WATER_FEATURES = [
-  { x: 20, y: 19, w: 3, h: 2 },
+  { x: 44, y: 20, w: 4, h: 3 },
 ];
 
 export const TREE_CLUSTERS = [
-  { x: 17, y: 28, w: 2, h: 3 },
-  { x: 24, y: 27, w: 2, h: 3 },
-  { x: 36, y: 30, w: 4, h: 3 },
-  { x: 52, y: 23, w: 5, h: 10 },
-  { x: 52, y: 5, w: 6, h: 12 },
+  { x: 38, y: 42, w: 5, h: 4 },
+  { x: 48, y: 34, w: 3, h: 4 },
+  { x: 54, y: 39, w: 4, h: 5 },
+  { x: 81, y: 15, w: 5, h: 5 },
+  { x: 92, y: 29, w: 6, h: 5 },
+  { x: 117, y: 12, w: 2, h: 18 },
+  { x: 117, y: 46, w: 2, h: 10 },
 ];

@@ -25,7 +25,7 @@ const FLOOR_ORDER = [
 /**
  * Level 2 — Building Directory Drawer
  * Shows floor-by-floor departments, labs, workshops, room numbers,
- * system counts, and geographic verification status for the selected building.
+ * system counts, and approximate campus placement for the selected building.
  */
 export default function BuildingDirectory({
   building,
@@ -76,9 +76,9 @@ export default function BuildingDirectory({
           </div>
           <div className="directory-badges">
             <span className={`geo-chip ${isVerified ? 'is-verified' : 'is-unverified'}`}>
-              {isVerified ? '✓ Geo Verified (OSM)' : '⚠ Unverified Location'}
+              {isVerified ? 'Verified location' : 'Approximate layout'}
             </span>
-            <span className="directory-count">{entries.length} facilities / labs</span>
+            <span className="directory-count">{entries.length} directory entries</span>
           </div>
           <p className="directory-geosource">{building.geoSource}</p>
         </div>

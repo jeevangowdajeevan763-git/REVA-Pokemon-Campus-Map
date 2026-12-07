@@ -1,5 +1,5 @@
 import React from 'react';
-import { LOCATIONS } from '../data/campusConfig';
+import { LOCATIONS, MAP_CONFIG } from '../data/campusConfig';
 import SearchPanel from './SearchPanel';
 
 /**
@@ -13,6 +13,9 @@ export default function ControlPanel({
   routeLength,
   zoom,
   showGrid,
+  isFullscreen,
+  fullscreenError,
+  onSelectBuilding,
   onSelectDestination,
   onSelectSearchEntry,
   onOpenDirectory,
@@ -20,7 +23,9 @@ export default function ControlPanel({
   onZoomOut,
   onResetView,
   onResetToGate,
+  onResetNavigation,
   onToggleGrid,
+  onToggleFullscreen,
 }) {
   const currentLoc = LOCATIONS.find((l) => l.id === currentLocationId);
 
@@ -37,10 +42,16 @@ export default function ControlPanel({
                 ? `Walking to ${LOCATIONS.find((l) => l.id === selectedDestId)?.shortName || '...'} (${routeLength} tiles)`
                 : `At: ${currentLoc?.name || 'Campus Path'}`}
             </p>
+            <p className="hud-map-note" title={MAP_CONFIG.layoutNote}>
+              REFERENCE LAYOUT · APPROXIMATE, NOT GPS
+            </p>
           </div>
         </div>
 
-        <SearchPanel onSelectEntry={onSelectSearchEntry} />
+        <SearchPanel
+          onSelectEntry={onSelectSearchEntry}
+          onSelectBuilding={onSelectBuilding}
+        />
 
         <div className="hud-dest-controls">
           <label htmlFor="dest-select" className="hud-label">
@@ -59,7 +70,7 @@ export default function ControlPanel({
             </option>
             {LOCATIONS.map((loc) => (
               <option key={loc.id} value={loc.id}>
-                {loc.icon} {loc.name} {loc.geoStatus === 'unverified' ? '(Unverified GPS)' : ''}
+                {loc.icon} {loc.name}
               </option>
             ))}
           </select>
@@ -80,6 +91,22 @@ export default function ControlPanel({
             title="Return character to Main Gate"
           >
             ⛩️ Gate
+          </button>
+          <button
+            type="button"
+            className="rpg-btn"
+            onClick={() => onSelectDestination(selectedDestId || currentLocationId)}
+            title="Start walking to the selected destination"
+          >
+            ▶ Walk
+          </button>
+          <button
+            type="button"
+            className="rpg-btn rpg-btn-secondary"
+            onClick={onResetNavigation}
+            title="Stop walking and clear the highlighted route"
+          >
+            ✕ Clear route
           </button>
         </div>
       </header>
@@ -143,6 +170,20 @@ export default function ControlPanel({
         >
           #
         </button>
+        <button
+          type="button"
+          className="rpg-btn rpg-icon-btn"
+          onClick={onToggleFullscreen}
+          title={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+          aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+        >
+          {isFullscreen ? '⤢' : '⛶'}
+        </button>
+        {fullscreenError && (
+          <span className="fullscreen-error" role="alert">
+            {fullscreenError}
+          </span>
+        )}
       </div>
     </>
   );

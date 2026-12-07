@@ -57,7 +57,11 @@ export function buildCampusGrid() {
       fillRect(x + 1, y + 1, w - 2, h - 2, TILE_TYPES.SPORTS_TURF);
     } else if (loc.id === 'basketball-courts' || loc.id === 'badminton-court') {
       fillRect(x, y, w, h, TILE_TYPES.COURT);
-    } else if (loc.id === 'parking-north' || loc.id === 'parking-west') {
+    } else if (
+      loc.id === 'parking-north' ||
+      loc.id === 'parking-west' ||
+      loc.id === 'bus-transport-area'
+    ) {
       fillRect(x, y, w, h, TILE_TYPES.PARKING);
     } else if (loc.id === 'green-park') {
       // Green park remains walkable grass/flowers

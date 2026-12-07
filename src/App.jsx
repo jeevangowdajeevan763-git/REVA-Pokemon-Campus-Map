@@ -41,31 +41,43 @@ export default function App() {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [showGrid, setShowGrid] = useState(false);
   const initializedCameraRef = useRef(false);
+  const viewportRef = useRef(viewport);
+  const appShellRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState('');
 
   // Fit complete campus map cleanly into visible viewport
   const resetCamera = useCallback(
-    (vp = viewport) => {
+    (vp = viewportRef.current) => {
       const mapW = MAP_CONFIG.cols * MAP_CONFIG.tileSize;
       const mapH = MAP_CONFIG.rows * MAP_CONFIG.tileSize;
       const pad = 20;
       const availW = Math.max(200, vp.width - pad * 2);
       const availH = Math.max(200, vp.height - pad * 2);
       const fitZoom = Math.min(availW / mapW, availH / mapH);
-      const clampedZoom = Math.max(0.45, Math.min(2.6, Number(fitZoom.toFixed(2))));
+      const clampedZoom = Math.max(0.15, Math.min(2.6, Number(fitZoom.toFixed(2))));
       setZoom(clampedZoom);
       setPan({
         x: Math.round((vp.width - mapW * clampedZoom) / 2),
         y: Math.round((vp.height - mapH * clampedZoom) / 2),
       });
     },
-    [viewport]
+    []
   );
 
   const handleViewportResize = useCallback(
     (vp) => {
-      setViewport(vp);
+      const previous = viewportRef.current;
+      const sizeChanged = previous.width !== vp.width || previous.height !== vp.height;
+      if (sizeChanged) {
+        viewportRef.current = vp;
+        setViewport(vp);
+      }
+
       if (!initializedCameraRef.current && vp.width > 0 && vp.height > 0) {
         initializedCameraRef.current = true;
+        resetCamera(vp);
+      } else if (sizeChanged && vp.width > 0 && vp.height > 0) {
         resetCamera(vp);
       }
     },
@@ -208,7 +220,7 @@ export default function App() {
   const applyZoom = useCallback(
     (factor, clientX, clientY, canvasEl) => {
       setZoom((prevZoom) => {
-        const nextZoom = Math.max(0.4, Math.min(4, Number((prevZoom * factor).toFixed(2))));
+        const nextZoom = Math.max(0.15, Math.min(4, Number((prevZoom * factor).toFixed(2))));
         if (canvasEl && clientX !== undefined && clientY !== undefined) {
           const rect = canvasEl.getBoundingClientRect();
           const sx = clientX - rect.left;
@@ -246,13 +258,55 @@ export default function App() {
     setActiveDialogue({ location: startLoc, lines: startLoc.dialogue });
   };
 
+  const handleResetNavigation = useCallback(() => {
+    setIsWalking(false);
+    setRoute([]);
+    setTargetLab(null);
+    setSelectedDestId(currentLocationId);
+    setActiveDialogue(null);
+  }, [currentLocationId]);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    setFullscreenError('');
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (appShellRef.current?.requestFullscreen) {
+        await appShellRef.current.requestFullscreen();
+      } else {
+        throw new Error('Full-screen mode is not supported by this browser.');
+      }
+    } catch (error) {
+      setFullscreenError(
+        error instanceof Error ? error.message : 'Unable to change full-screen mode.'
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(document.fullscreenElement === appShellRef.current);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    if (!isFullscreen || !viewport.width || !viewport.height) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const rect = document.querySelector('.map-stage')?.getBoundingClientRect();
+      if (rect) resetCamera({ width: rect.width, height: rect.height });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isFullscreen, resetCamera, viewport.height, viewport.width]);
+
   const directoryBuilding = useMemo(
     () => LOCATIONS.find((l) => l.id === directoryBuildingId) || null,
     [directoryBuildingId]
   );
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" ref={appShellRef}>
       <ControlPanel
         currentLocationId={currentLocationId}
         selectedDestId={selectedDestId}
@@ -260,6 +314,9 @@ export default function App() {
         routeLength={route.length}
         zoom={zoom}
         showGrid={showGrid}
+        isFullscreen={isFullscreen}
+        fullscreenError={fullscreenError}
+        onSelectBuilding={handleSelectBuildingOnMap}
         onSelectDestination={(id) => startWalkToBuilding(id, null)}
         onSelectSearchEntry={handleSelectSearchEntry}
         onOpenDirectory={(id) => setDirectoryBuildingId(id)}
@@ -267,8 +324,19 @@ export default function App() {
         onZoomOut={() => applyZoom(0.83)}
         onResetView={() => resetCamera()}
         onResetToGate={handleResetToGate}
+        onResetNavigation={handleResetNavigation}
         onToggleGrid={() => setShowGrid((g) => !g)}
+        onToggleFullscreen={handleToggleFullscreen}
       />
+
+      {activeDialogue && (
+        <DialogueBox
+          location={activeDialogue.location}
+          lines={activeDialogue.lines}
+          onClose={() => setActiveDialogue(null)}
+          onOpenDirectory={(id) => setDirectoryBuildingId(id)}
+        />
+      )}
 
       <main className="map-stage">
         <CampusMapCanvas
@@ -297,14 +365,6 @@ export default function App() {
         )}
       </main>
 
-      {activeDialogue && (
-        <DialogueBox
-          location={activeDialogue.location}
-          lines={activeDialogue.lines}
-          onClose={() => setActiveDialogue(null)}
-          onOpenDirectory={(id) => setDirectoryBuildingId(id)}
-        />
-      )}
     </div>
   );
 }
